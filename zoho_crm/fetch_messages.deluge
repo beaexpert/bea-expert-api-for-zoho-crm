@@ -1,0 +1,51 @@
+// 1. Define the Catalyst endpoint URL
+catalyst_url = "https://<your-catalyst-domain>/server/<function_name>/fetch_bea_messages";
+
+// 2. Prepare the authentication parameters
+payload = Map();
+payload.put("sw_token_b64", "YOUR_BASE64_ENCODED_P12_FILE");
+payload.put("sw_pin", "YOUR_PIN");
+payload.put("postbox_id", "YOUR_POSTBOX_SAFE_ID");
+
+// 3. Make the API request to your Python connector
+response = invokeurl
+[
+    url : catalyst_url
+    type : POST
+    parameters: payload.toString()
+    headers: {"Content-Type": "application/json"}
+];
+
+// 4. Process the response and push to Zoho CRM
+if(response.get("status") == "success")
+{
+    messages = response.get("data");
+    
+    for each message in messages
+    {
+        // Check if the message already exists in CRM to avoid duplicates
+        search_criteria = "(Name:equals:" + message.get("messageId") + ")";
+        existing_records = zoho.crm.searchRecords("beA_Messages", search_criteria);
+        
+        if(existing_records.size() == 0)
+        {
+            // Map the Catalyst response to Zoho CRM field API names
+            crm_data = Map();
+            crm_data.put("Name", message.get("messageId")); 
+            crm_data.put("Subject", message.get("subject"));
+            crm_data.put("Sender", message.get("sender"));
+            
+            // Create the record in the Custom Module
+            create_response = zoho.crm.createRecord("beA_Messages", crm_data);
+            info "Created CRM Record: " + create_response;
+        }
+        else
+        {
+            info "Message " + message.get("messageId") + " already exists.";
+        }
+    }
+}
+else
+{
+    info "Failed to fetch messages. Error: " + response.get("message");
+}
