@@ -16,8 +16,7 @@ This repository contains a connector designed to fetch messages from the beA.exp
 2. Run `catalyst login` and authenticate.
 3. Run `catalyst init`, select **Functions**, and choose **Advanced I/O** (Python environment).
 4. Copy the contents of the `catalyst_function/` directory into your initialized function folder.
-5. Note: Ensure you rename your source script `bex_api_gitlab.py` to `bea_api.py`.
-6. Run `catalyst deploy` and copy the generated Invocation URL.
+5. Run `catalyst deploy` and copy the generated Invocation URL.
 
 ### Step 2: Configure Zoho CRM
 1. Create a Custom Module in Zoho CRM named **beA Messages** with fields for `Message ID`, `Subject`, and `Sender`.
