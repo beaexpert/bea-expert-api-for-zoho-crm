@@ -2,4 +2,6 @@ zcatalyst-sdk
 flask
 requests
 pycryptodomex
+pycryptodome
 cryptography
+asn1crypto
